@@ -6,7 +6,9 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "db:check": "node ./scripts/check-waitlist.mjs",
+    "db:ensure": "node ./scripts/create-waitlist-table.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -59,6 +61,7 @@
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.6",
+    "@neondatabase/serverless": "^0.10.4",
     "zod": "^3.24.1"
   },
   "devDependencies": {
@@ -67,6 +70,7 @@
     "@types/react-dom": "^19",
     "postcss": "^8.5",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "typescript": "^5",
+    "dotenv": "^16.4.5"
   }
 }

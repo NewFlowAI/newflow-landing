@@ -6,8 +6,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { CheckCircle, X } from "lucide-react"
-import { createClient } from "@/lib/supabase"
+import { CheckCircle } from "lucide-react"
 
 interface WaitlistModalProps {
   isOpen: boolean
@@ -29,19 +28,18 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
     setError("")
 
     try {
-      const supabase = createClient()
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, name }),
+      })
 
-      const { error: insertError } = await supabase.from("waitlist").insert([
-        {
-          email: email,
-          name: name || null,
-          created_at: new Date().toISOString(),
-        },
-      ])
-
-      if (insertError) {
-        if (insertError.code === "23505") {
+      if (!response.ok) {
+        if (response.status === 409) {
           setError("This email is already on our waitlist!")
+        } else if (response.status === 400) {
+          const data = await response.json().catch(() => null)
+          setError(data?.message || "Please enter a valid email")
         } else {
           setError("Something went wrong. Please try again.")
         }
@@ -78,13 +76,6 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
       <DialogContent className="bg-neutral-900 border-neutral-700 text-white max-w-md">
         <DialogHeader className="relative">
           <DialogTitle className="text-xl font-semibold text-center">Join the Waitlist</DialogTitle>
-          <button
-            onClick={handleClose}
-            className="absolute right-0 top-0 text-neutral-400 hover:text-white"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </DialogHeader>
 
         {isSubmitted ? (
